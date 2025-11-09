@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>HireMeMode Demo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      padding: 0; margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #050816; color: #f9fafb;
+    }
+    body { min-height: 100vh; }
+    a { color: inherit; text-decoration: none; }
+    .app-root {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+    .app-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+    .app-title {
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #38bdf8;
+    }
+    .app-subtitle {
+      font-size: 0.9rem;
+      color: #9ca3af;
+    }
+    .badge-beta {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      color: #e5f5ff;
+    }
+    .layout-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 2.1fr) minmax(0, 1.4fr);
+      gap: 20px;
+    }
+    @media (max-width: 900px) {
+      .layout-grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: radial-gradient(circle at top left, #111827 0, #020617 45%, #020617 100%);
+      border-radius: 16px;
+      padding: 16px 18px 18px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      box-shadow: 0 18px 40px rgba(0,0,0,0.5);
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 8px;
+    }
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #e5e7eb;
+    }
+    .card-subtitle {
+      font-size: 0.8rem;
+      color: #9ca3af;
+    }
+    .stepper {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .step-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      border: 1px solid rgba(148,163,184,0.4);
+      color: #9ca3af;
+      cursor: pointer;
+      background: rgba(15,23,42,0.9);
+    }
+    .step-pill.active {
+      border-color: #38bdf8;
+      background: radial-gradient(circle at top left, rgba(56,189,248,0.3), #0b1120);
+      color: #f9fafb;
+    }
+    .step-pill-index {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px; height: 18px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      background: rgba(15,23,42,1);
+      border: 1px solid rgba(148,163,184,0.5);
+    }
+    .step-pill.active .step-pill-index { border-color: #f9fafb; }
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: linear-gradient(135deg, #38bdf8, #22c55e);
+      color: #0f172a;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease, box-shadow 0.12s ease, filter 0.1s ease;
+    }
+    .button:hover {
+      filter: brightness(1.05);
+      box-shadow: 0 10px 25px rgba(34,211,238,0.4);
+      transform: translateY(-1px);
+    }
+    .button.secondary {
+      background: rgba(15,23,42,0.8);
+      color: #e5e7eb;
+      border-color: rgba(148,163,184,0.6);
+      box-shadow: none;
+    }
+    .button.secondary:hover {
+      background: rgba(15,23,42,1);
+      box-shadow: 0 10px 25px rgba(15,23,42,0.7);
+    }
+    .button.sm { padding: 5px 10px; font-size: 0.8rem; }
+    .button:disabled { opacity: .5; cursor: default; box-shadow: none; transform: none; }
+    .textarea {
+      width: 100%; min-height: 140px;
+      resize: vertical;
+      border-radius: 10px;
+      border: 1px solid rgba(148,163,184,0.4);
+      background: rgba(15,23,42,0.9);
+      padding: 10px 12px;
+      color: #e5e7eb;
+      font-size: 0.9rem;
+    }
+    .textarea::placeholder { color: #6b7280; }
+    .textarea:focus {
+      outline: none;
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 1px rgba(56,189,248,0.4);
+    }
+    .input {
+      width: 100%;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.5);
+      background: rgba(15,23,42,0.9);
+      padding: 7px 12px;
+      color: #e5e7eb;
+      font-size: 0.85rem;
+    }
+    .input:focus {
+      outline: none;
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 1px rgba(56,189,248,0.4);
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 8px;
+      font-size: 0.75rem;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.9);
+      border: 1px solid rgba(148,163,184,0.5);
+      color: #e5e7eb;
+      margin: 2px 4px 2px 0;
+    }
+    .chip.bad { border-color: rgba(248,113,113,0.8); color: #fecaca; }
+    .chip.good { border-color: rgba(34,197,94,0.9); color: #bbf7d0; }
+    .score-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .score-bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: #9ca3af;
+    }
+    .score-bar-track {
+      position: relative;
+      width: 100%;
+      height: 9px;
+      border-radius: 999px;
+      background: rgba(15,23,42,1);
+      overflow: hidden;
+    }
+    .score-bar-fill {
+      position: absolute; top: 0; left: 0;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg,#22c55e,#38bdf8);
+      transition: width .3s ease-out;
+    }
+    .score-pill {
+      font-size: 0.78rem;
+      padding: 3px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.5);
+      background: rgba(15,23,42,0.95);
+      color: #9ca3af;
+    }
+    .score-pill.good { border-color: rgba(34,197,94,0.9); color:#bbf7d0; }
+    .score-pill.medium { border-color: rgba(250,204,21,0.9); color:#fef9c3; }
+    .score-pill.bad { border-color: rgba(248,113,113,0.9); color:#fecaca; }
+    .suggestion-list { list-style:none; padding-left:0; margin:8px 0 0; }
+    .suggestion-list li {
+      font-size: 0.85rem;
+      color: #d1d5db;
+      margin-bottom: 6px;
+    }
+    .suggestion-tag {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 2px 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.4);
+      color: #9ca3af;
+      margin-right: 6px;
+    }
+    .highlight-block {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(15,23,42,0.9);
+      border: 1px dashed rgba(148,163,184,0.6);
+      font-size: 0.85rem;
+      color: #d1d5db;
+    }
+  </style>
+</head>
+<body>
+<div class="app-root">
+  <header class="app-header">
+    <div>
+      <div class="app-title">HireMeMode</div>
+      <div class="app-subtitle">Step-by-step job match and resume optimizer · Demo</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <span class="badge-beta">Early Access Preview</span>
+    </div>
+  </header>
+
+  <p style="font-size:0.9rem;color:#9ca3af;margin-bottom:12px;">
+    Paste your resume and a job description to see live Fit and ATS scores, keyword gaps,
+    and tailored suggestions. This is a static demo – no data is saved.
+  </p>
+
+  <div class="layout-grid">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Input</div>
+          <div class="card-subtitle">Resume & Job Description</div>
+        </div>
+      </div>
+      <div>
+        <textarea id="resume" class="textarea" placeholder="Paste your resume text here..."></textarea>
+        <textarea id="jd" class="textarea" style="margin-top:10px;" placeholder="Paste the job description here..."></textarea>
+        <div style="display:flex;justify-content:flex-end;margin-top:8px;">
+          <button id="runBtn" class="button sm" type="button">Run Match →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Match Overview</div>
+          <div class="card-subtitle" id="roleLabel">Waiting for input…</div>
+        </div>
+        <span class="score-pill" id="fitPill">Fit 0%</span>
+      </div>
+      <div id="output">
+        <p style="font-size:0.85rem;color:#9ca3af;">
+          Once you paste your resume and job description and click “Run Match”, we’ll show:
+        </p>
+        <ul class="suggestion-list">
+          <li><span class="suggestion-tag">Score</span>Overall Fit % between your resume and the job.</li>
+          <li><span class="suggestion-tag">ATS</span>Basic ATS-friendliness score.</li>
+          <li><span class="suggestion-tag">Keywords</span>Matched vs missing keywords from the JD.</li>
+          <li><span class="suggestion-tag">Tips</span>Simple suggestions to improve your chances.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function extractKeywords(text) {
+    if (!text) return [];
+    const stop = new Set(['the','and','for','with','that','this','from','have','will','your','into','over','such','their','they','them','you','are','our','but','not','can','who','has','had']);
+    const parts = text.toLowerCase().split(/[^a-z0-9+]+/g);
+    const filtered = parts.filter(w => w.length > 3 && !stop.has(w));
+    return Array.from(new Set(filtered));
+  }
+
+  function scoreFit(resumeText, jdText) {
+    const resumeKw = extractKeywords(resumeText);
+    const jdKw = extractKeywords(jdText);
+    if (jdKw.length === 0) return { fitScore:0, overlapPct:0, missing:[], matched:[] };
+    const resumeSet = new Set(resumeKw);
+    const matched = jdKw.filter(k => resumeSet.has(k));
+    const missing = jdKw.filter(k => !resumeSet.has(k));
+    const overlapPct = Math.round((matched.length / jdKw.length) * 100);
+    const lengthFactor = Math.min(resumeText.length / 3000, 1);
+    const fitScoreRaw = overlapPct * 0.8 + lengthFactor * 20;
+    const fitScore = Math.max(0, Math.min(100, Math.round(fitScoreRaw)));
+    return { fitScore, overlapPct, missing, matched };
+  }
+
+  function scoreATS(resumeText) {
+    if (!resumeText) return 0;
+    const lower = resumeText.toLowerCase();
+    let score = 60;
+    if (lower.includes('experience')) score += 8;
+    if (lower.includes('education')) score += 8;
+    if (lower.includes('skills')) score += 8;
+    if (lower.includes('summary') || lower.includes('profile')) score += 6;
+    const weirdMatches = resumeText.match(/[■◆●★▶]/g);
+    if (weirdMatches && weirdMatches.length > 5) score -= 10;
+    if (resumeText.length < 800) score -= 10;
+    return Math.max(0, Math.min(100, score));
+  }
+
+  function scoreLabel(n) {
+    if (n >= 80) return 'good';
+    if (n >= 55) return 'medium';
+    return 'bad';
+  }
+
+  document.getElementById('runBtn').onclick = () => {
+    const resume = document.getElementById('resume').value || '';
+    const jd = document.getElementById('jd').value || '';
+    const { fitScore, overlapPct, missing, matched } = scoreFit(resume, jd);
+    const ats = scoreATS(resume);
+
+    const pill = document.getElementById('fitPill');
+    pill.textContent = `Fit ${fitScore}%`;
+    pill.className = 'score-pill ' + scoreLabel(fitScore);
+
+    const output = document.getElementById('output');
+    if (!resume || !jd) {
+      output.innerHTML = '<p style="font-size:0.85rem;color:#fca5a5;">Paste both resume and job description to see scores.</p>';
+      return;
+    }
+
+    let matchedHtml = '';
+    if (matched.length === 0) {
+      matchedHtml = '<span class="chip bad">No overlaps yet — try pasting the full JD.</span>';
+    } else {
+      matched.slice(0,20).forEach(kw => {
+        matchedHtml += `<span class="chip good">${kw}</span>`;
+      });
+    }
+
+    let missingHtml = '';
+    if (missing.length === 0) {
+      missingHtml = '<span class="chip good">Nice — no obvious gaps from the JD keywords we see.</span>';
+    } else {
+      missing.slice(0,20).forEach(kw => {
+        missingHtml += `<span class="chip bad">${kw}</span>`;
+      });
+    }
+
+    const recs = [];
+    if (fitScore < 70) {
+      recs.push(`Your fit score is ${fitScore}%. Add 3–5 of the most relevant missing keywords into your summary, skills, and most recent roles.`);
+    } else {
+      recs.push(`Great start — your fit score is ${fitScore}%. You’re in a strong range; now refine bullets for measurable impact.`);
+    }
+    if (missing.length > 0) {
+      recs.push(`Prioritize these missing terms (if they’re real experience for you): ${missing.slice(0,8).join(', ')}.`);
+    }
+    if (ats < 75) {
+      recs.push(`Your ATS score is ${ats}%. Make sure you have clear headings (“Summary”, “Experience”, “Skills”, “Education”) and avoid graphics or text boxes.`);
+    }
+
+    let recHtml = '';
+    recs.forEach(r => {
+      recHtml += `<li><span class="suggestion-tag">Suggestion</span>${r}</li>`;
+    });
+
+    output.innerHTML = `
+      <div class="score-row">
+        <div class="score-bar-label">
+          <span>Fit Score (Resume ↔ Job)</span>
+          <span class="score-pill ${scoreLabel(fitScore)}">${fitScore}%</span>
+        </div>
+        <div class="score-bar-track">
+          <div class="score-bar-fill" style="width:${fitScore}%;"></div>
+        </div>
+      </div>
+      <div class="score-row">
+        <div class="score-bar-label">
+          <span>ATS Friendliness</span>
+          <span class="score-pill ${scoreLabel(ats)}">${ats}%</span>
+        </div>
+        <div class="score-bar-track">
+          <div class="score-bar-fill" style="width:${ats}%;"></div>
+        </div>
+      </div>
+      <p style="font-size:0.8rem;color:#9ca3af;">Keyword overlap with job description: <strong>${overlapPct}%</strong></p>
+      <div style="margin-top:10px;">
+        <div style="font-size:0.8rem;margin-bottom:4px;color:#9ca3af;">Matched keywords:</div>
+        ${matchedHtml}
+      </div>
+      <div style="margin-top:10px;">
+        <div style="font-size:0.8rem;margin-bottom:4px;color:#9ca3af;">Missing / underused keywords:</div>
+        ${missingHtml}
+      </div>
+      <div style="margin-top:12px;">
+        <ul class="suggestion-list">
+          ${recHtml}
+        </ul>
+      </div>`;
+  };
+</script>
+</body>
+</html>
